@@ -300,8 +300,17 @@ Tests:
   34 cases, including every setting, mouse clicks and the AI flow. Start `python tests\mock_claude.py 8765 requests.jsonl`
   first for the AI cases. Add `--edge <msedge.exe> <temp dir>` to type into an Edge window instead.
 
+## How this was built
+
+**Built with AI.** I chose the problem, decided how it should behave, set the rules and decided what ships. AI agents wrote most of the code.
+
 ## Credits
 
 Word frequency lists: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave,
 built from OpenSubtitles 2018, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 (see `data/freq/README.md`).
+
+## License
+
+[AGPL-3.0](LICENSE), version 3 only. Copyright (C) 2026 alexeybe1kin. The word frequency lists and
+the language data made from them keep their own license, CC BY-SA 4.0.
