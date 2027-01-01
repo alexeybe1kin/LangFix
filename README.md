@@ -95,7 +95,7 @@ wrong layouts:
 flowchart LR
     KB([Keyboard]) --> HOOK
     subgraph LF ["LangFix.exe"]
-        HOOK["Keyboard hook<br/>main.c"] -- "keys of the word" --> ENG["Engine<br/>engine.c"]
+        HOOK["Keyboard hook<br/>typing.c"] -- "keys of the word" --> ENG["Engine<br/>engine.c"]
         ENG -. "only when it could matter" .-> SPELL["Spellchecker thread<br/>Windows ISpellChecker"]
         ENG -- "the word belongs to another layout" --> FIX["Retype<br/>SendInput"]
         HOOK -- "AI and selection hotkeys" --> SEL["Selected text<br/>ai.c"]
@@ -261,11 +261,19 @@ Together they are about 380 KB.
 
 | Path | What it is |
 |---|---|
-| `src/engine.c` | layout tables, scoring, the decision, the spellchecker skip and cache, whole-text conversion |
-| `src/main.c` | entry point, keyboard and mouse hooks, word tracking, retyping, spellchecker thread, settings, tray, startup |
+| `src/engine.c` | scoring, the decision, the spellchecker skip and cache, whole-text conversion |
+| `src/layouts.c` | the installed keyboard layouts and the characters their keys give |
+| `src/main.c` | entry point, tray icon, message window, startup |
+| `src/typing.c` | keyboard and mouse hooks, word tracking, retyping |
+| `src/spell.c` | the spellchecker thread |
+| `src/settings.c` | settings and word lists in the registry, autostart, Start menu entry |
 | `src/ui.c` | the settings window: a tab control with one child dialog per page |
-| `src/ai.c` | selected-text actions, Claude API (WinHTTP + DPAPI), the hint popup, the update check |
-| `src/app.h`, `src/engine.h` | shared declarations |
+| `src/ai.c` | selected-text actions: copy, choose, ask, paste |
+| `src/claude.c` | the Claude API and the encrypted API key (DPAPI) |
+| `src/net.c` | JSON and HTTP (WinHTTP) helpers |
+| `src/hint.c` | the hint popup near the caret |
+| `src/update.c` | the update check |
+| `src/app.h`, `src/engine.h`, `src/net.h` | shared declarations |
 | `res/` | dialogs, icons, version info and the manifest (common controls 6, per-monitor DPI awareness) |
 | `tools/build_model.py` | builds the letter model and vocabulary from `data/freq` and `corpus` |
 | `tests/test.c` | `lftest`: offline accuracy, threshold sweep and typing benchmark |

@@ -1,5 +1,4 @@
-/* LangFix - declarations shared by main.c (hook, typing, tray), ui.c (settings window)
-   and ai.c (selected-text actions: layout conversion, Claude writing tools, hints, updates). */
+/* LangFix - declarations shared by all the files except the engine. */
 #pragma once
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
@@ -36,7 +35,7 @@
 enum { ACT_CONVERT = 1, ACT_TOGGLE, ACT_SELCONV, ACT_AIMENU, ACT_AIFIX };
 enum { PAGE_GENERAL, PAGE_HOTKEYS, PAGE_LANGS, PAGE_WORDS, PAGE_AI, PAGE_APPS, NPAGES };
 
-/* ---- main.c ---- */
+/* ---- main.c, settings.c, spell.c, typing.c ---- */
 extern HINSTANCE hInst;
 extern HWND  hWnd;
 extern HICON icoOn, icoOff, icoBig;
@@ -77,7 +76,21 @@ BOOL  shortcut_get(void);
 void  shortcut_set(BOOL on);
 void  set_enabled(BOOL on);
 void  balloon(const WCHAR* title, const WCHAR* text);
+void  settings_load(void);
+void  layouts_apply(void);
+int   ign_has(const KEY* k, int n, int g);
+void  ign_add(const KEY* k, int n, int g);
+
+void  spell_start(void);
+void  spell_warm(void);
 int   spell_ask(DICTQ* q, int nq, DWORD timeout);
+int   spell_batch(DICTQ* q, int nq);
+
+void  typing_start(void);
+void  typing_stop(void);
+void  typing_tick(void);
+void  typing_layouts_changed(void);
+void  mouse_sync(void);
 void  reset_all(void);
 void  switch_layout_in(HWND wnd, int g);
 int   group_of_window(HWND wnd);
@@ -92,7 +105,7 @@ void  ui_ai_result(const WCHAR* text);
 int   ui_ask(HWND owner, WCHAR* instr, int max);
 int   hk_valid(DWORD hk);
 
-/* ---- ai.c ---- */
+/* ---- ai.c, claude.c, hint.c, update.c ---- */
 extern DWORD aiEnabled, aiModel, aiMenuHk, aiFixHk;
 #define NMODELS 3
 const WCHAR* ai_model_label(int i);
@@ -102,9 +115,12 @@ void  ai_load_settings(void);
 int   ai_busy(void);
 void  ai_cancel(void);
 void  ai_test(void);
+int   target_languages(WCHAR (*names)[64]);
+int   claude_call(const WCHAR* instr, const WCHAR* text, WCHAR** out, WCHAR* err, int errMax);
 void  sel_start(int act);
 LRESULT ai_message(UINT m, WPARAM w, LPARAM l);
 void  hint_show(const WCHAR* text, DWORD ms);
 void  hint_hide(void);
+void  caret_point(POINT* pt, int* height);
 void  update_check(BOOL force);
 void  update_open(void);
