@@ -1,0 +1,35 @@
+name: ci
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - name: Build
+        shell: cmd
+        run: build.bat
+      - name: Add the keyboard layouts
+        shell: powershell
+        run: Set-WinUserLanguageList en-US,ru-RU,he-IL -Force
+      - name: Test the word decisions
+        shell: cmd
+        run: |
+          build\lftest.exe build\words.txt -nodict -ctx en:tests\en_words.txt en:tests\en_held.txt en:tests\en_neg.txt ru:tests\ru_words.txt ru:tests\ru_held.txt ru:tests\ru_neg.txt he:tests\he_words.txt he:tests\he_held.txt he:tests\he_neg.txt || exit /b 1
+          type build\words.txt
+      - name: Type in a real window
+        shell: cmd
+        run: |
+          start /b python tests\mock_claude.py 8765 build\requests.jsonl
+          build\e2e.exe dist\LangFix.exe build\typing.txt
+          type build\typing.txt
+      - name: Check both reports
+        shell: cmd
+        run: python tests\check_reports.py build\words.txt build\typing.txt
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: reports, path: "build/*.txt" }
